@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Conciliações · Postos</title>
+<title>ConciliaFlow</title>
+<meta name="theme-color" content="#0b1220"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2264%22%20height%3D%2264%22%20aria-hidden%3D%22true%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22lg9%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%235b6cff%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2314b8a6%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%229%22%20fill%3D%22url%28%23lg9%29%22/%3E%3Cpath%20d%3D%22M21.4%2010.9A8%208%200%201%200%2021.4%2021.1%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M12.6%2016.3l2.9%202.9%205.4-5.7%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f3f4f8; --card:#fff; --ink:#151a26; --mute:#6b7385; --line:#e4e7ee; --soft:#f6f7fb;
@@ -322,23 +324,89 @@ select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inhe
 .empty{text-align:center;color:var(--mute);padding:40px 10px}
 .empty b{display:block;font-size:40px;margin-bottom:6px}
 @media(max-width:800px){aside.side{display:none}#sb{left:50%;max-width:95vw}}
+
+/* ===== ConciliaFlow · tema v1 ===== */
+:root{--bg:#f5f6fa;--ink:#0f172a;--mute:#64748b;--line:#e5e8f0;--soft:#f8fafc;--side:#0b1220;--side2:#162033;--acc:#3a5af0;--acc-bg:#eef1ff;--ok:#059669;--ok-bg:#e7f7f0;--sel:#6d4aff;--r:14px;--sh:0 1px 2px rgba(15,23,42,.04),0 2px 6px rgba(15,23,42,.04)}
+body{--sw:248px;font-family:Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body.sbmin{--sw:72px}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#cbd2de;border-radius:10px;border:2px solid var(--bg)}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),select,textarea){border:1px solid var(--line);border-radius:9px;padding:8px 11px;font:inherit;background:#fff;transition:border-color .15s,box-shadow .15s}
+:where(input,select,textarea):focus{outline:0;border-color:var(--acc);box-shadow:0 0 0 3px rgba(58,90,240,.16)}
+.addrow input{border:0!important;box-shadow:none!important;padding:4px!important}
+.i{width:1.15em;height:1.15em;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em;flex:none}.i.fill{fill:currentColor}
+.cb .i{width:12px;height:12px;stroke-width:3.4}.nb{display:inline-flex;align-items:center;justify-content:center;width:1.45em;height:1.45em;border-radius:50%;background:var(--acc-bg);color:var(--acc);font-size:.8em}
+/* sidebar */
+aside.side{width:var(--sw);flex:0 0 var(--sw);z-index:24;padding:16px 12px;transition:width .24s cubic-bezier(.4,0,.2,1),flex-basis .24s cubic-bezier(.4,0,.2,1);border-right:1px solid rgba(255,255,255,.05);background:linear-gradient(180deg,#0d1526,#0b1220)}
+.brand{padding:4px 6px 20px;gap:11px;white-space:nowrap;overflow:hidden}
+.brand .logo{background:none;width:36px;height:36px;flex:0 0 36px}.brand .logo svg{display:block}
+.brand b{font-size:16px;font-weight:700;letter-spacing:-.015em}.brand small{color:#74839e;font-size:11px}
+.nav button{padding:9px 12px;border-radius:10px;font-weight:550;font-size:13.5px;color:#93a1ba;white-space:nowrap;position:relative;transition:background .15s,color .15s}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.on{background:rgba(91,108,255,.18);color:#fff}
+.nav button.on::before{content:"";position:absolute;left:-12px;top:9px;bottom:9px;width:3px;border-radius:0 3px 3px 0;background:#7c8cff}
+.nav .ico{width:20px;display:flex;justify-content:center;flex:0 0 20px}.nav .ico .i{width:18px;height:18px}
+.nav .sep{padding:16px 12px 6px;font-size:10.5px;letter-spacing:.09em;color:#56647d;font-weight:600;white-space:nowrap;overflow:hidden}
+.nav .badge{background:#f43f5e;font-weight:700}
+#sbT{position:absolute;top:27px;right:-13px;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:#475569;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(15,23,42,.16);transition:transform .24s,color .15s}
+#sbT:hover{color:var(--acc)}#sbT .i{width:14px;height:14px;stroke-width:2.4}body.sbmin #sbT{transform:rotate(180deg)}
+body.sbmin .bt,body.sbmin .lb{display:none}
+body.sbmin aside.side{padding:16px 10px}body.sbmin .brand{padding:4px 0 20px;justify-content:center}
+body.sbmin .nav button{justify-content:center;padding:10px 0}body.sbmin .nav button.on::before{left:-10px}
+body.sbmin .nav .sep{font-size:0;height:1px;background:rgba(255,255,255,.07);margin:12px 8px;padding:0}
+body.sbmin .nav .badge{position:absolute;top:2px;right:6px;margin:0;padding:0 5px;font-size:9px}
+.cloud{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:12px}
+body.sbmin .cloud{padding:12px 0}body.sbmin .cloud b,body.sbmin .cloud button{display:none}body.sbmin .cloud .st{font-size:0;justify-content:center;margin:0}
+/* topo / conteúdo */
+.top{padding:12px 28px;min-height:64px;background:rgba(245,246,250,.82);backdrop-filter:saturate(1.4) blur(12px)}
+.top h1{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.pills{padding:3px;border-radius:10px}.pills button{padding:6px 12px;border-radius:7px;font-size:12.5px;transition:.15s}.pills button:hover{color:var(--ink)}.pills button.on{background:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.3)}
+.monthnav b{font-size:14.5px;font-weight:650}
+main{padding:24px 28px 96px}
+.btn{border-radius:9px;padding:7px 13px;font-size:13px;box-shadow:0 1px 1px rgba(15,23,42,.04);transition:background .15s,border-color .15s,filter .15s}
+.btn:not(.pri):not(.ok):not(.bad):not(.on):hover{background:var(--soft);border-color:#cbd2de}
+.btn.pri{background:linear-gradient(180deg,#4a68f5,#3a5af0);box-shadow:0 1px 2px rgba(58,90,240,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+.btn.pri:hover,.btn.ok:hover,.btn.bad:hover,.btn.on:hover{filter:brightness(1.07)}
+.card{padding:18px 20px;border-radius:var(--r)}.card>h3{font-size:13.5px;font-weight:700;margin-bottom:14px}
+.kpi .lbl{font-size:11px;letter-spacing:.07em}.kpi .val{font-size:26px;letter-spacing:-.02em}.kpi .big{border-radius:14px}
+.pt th{font-size:10.5px;letter-spacing:.07em}.pt td{padding:11px 8px}.tag{padding:3px 9px;font-weight:650}
+.act{border-radius:12px}.task{border-radius:12px}
+#ov{background:rgba(15,23,42,.36);backdrop-filter:blur(2px)}#dr{box-shadow:-24px 0 60px rgba(15,23,42,.2)}
+#sb{left:calc(50% + var(--sw)/2);background:#0f172a;border-radius:14px;box-shadow:0 16px 40px rgba(15,23,42,.35)}
+#toast{background:#0f172a;border-radius:12px;box-shadow:0 12px 30px rgba(15,23,42,.28)}
+/* login */
+#gate{background:radial-gradient(900px 500px at 15% 10%,#1b2a6b 0,transparent 60%),radial-gradient(800px 500px at 90% 95%,#0d5d5a 0,transparent 60%),#0b1220}
+#gate .gw{display:grid;grid-template-columns:1.05fr 1fr;width:900px;max-width:100%;min-height:560px;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#gate .gl{background:linear-gradient(150deg,#2b3cd0,#3a5af0 50%,#0f9488 130%);color:#fff;padding:42px;display:flex;flex-direction:column;justify-content:space-between}
+#gate .gb{display:flex;align-items:center;gap:12px;font-size:22px;letter-spacing:-.02em}#gate .gl h2{font-size:28px;line-height:1.2;letter-spacing:-.025em;margin:0 0 20px}
+#gate .gl ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:14px;opacity:.92}#gate .gl li::before{content:"✓";margin-right:10px;font-weight:800}#gate .gl small{opacity:.6}
+#gate .box{width:auto;border-radius:0;box-shadow:none;padding:44px 42px;display:flex;flex-direction:column;justify-content:center}
+#gate .lg .logo{display:none;background:none}#gate .lg h2{font-size:24px;letter-spacing:-.02em}
+#gate input{border-radius:10px;padding:11px 13px}#gate input:focus{box-shadow:0 0 0 3px rgba(58,90,240,.16);outline:0}
+#gate .btn.gbtn{background:#fff;border:1px solid #dadce0;color:#3c4043;margin-top:22px}#gate .btn.gbtn:hover{background:#f8f9fa}
+.gdiv{display:flex;align-items:center;gap:12px;color:var(--mute);font-size:12px;margin:20px 0 2px}.gdiv::before,.gdiv::after{content:"";height:1px;background:var(--line);flex:1}
+@media(max-width:760px){#gate .gw{grid-template-columns:1fr}#gate .gl{display:none}#gate .lg .logo{display:block}#gate .box{padding:30px 24px}}
+@media(max-width:800px){
+  aside.side{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:var(--sw);flex:none}.wrap{margin-left:72px}
+  body:not(.sbmin) aside.side{box-shadow:0 0 0 100vmax rgba(15,23,42,.5)}#sb{left:calc(50% + 36px);max-width:calc(95vw - 72px)}.top{padding:10px 16px}main{padding:18px 16px 96px}}
 </style>
 </head>
 <body>
 <aside class="side">
-  <div class="brand"><div class="logo">C</div><div><b>Conciliações</b><small>Vendas · Remessas · Bancária</small></div></div>
+  <button id="sbT" type="button"></button>
+  <div class="brand"><div class="logo"><svg viewBox="0 0 32 32" width="36" height="36" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg1)"/><path d="M21.4 10.9A8 8 0 1 0 21.4 21.1" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><path d="M12.6 16.3l2.9 2.9 5.4-5.7" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="bt"><b>ConciliaFlow</b><small>Vendas · Remessas · Bancária</small></div></div>
   <div class="nav" id="nav">
-    <button data-t="painel"><span class="ico">◧</span>Painel geral</button>
-    <button data-t="posto"><span class="ico">⛽</span>Por posto</button>
-    <button data-t="ano"><span class="ico">▦</span>Visão anual</button>
-    <button data-t="tarefas"><span class="ico">☑</span>Tarefas<span class="badge" id="bdT" hidden></span></button>
-    <div class="sep">Etapas</div>
-    <button data-t="vendas"><span class="ico">①</span>Vendas<span class="badge" id="bdV" hidden></span></button>
-    <button data-t="remessas"><span class="ico">②</span>Remessas<span class="badge" id="bdR" hidden></span></button>
-    <button data-t="banc"><span class="ico">③</span>Bancária</button>
-    <div class="sep">Sistema</div>
-    <button data-t="rel"><span class="ico">⎙</span>Relatórios</button>
-    <button data-t="cfg"><span class="ico">⚙</span>Configurações</button>
+    <button data-t="painel" title="Painel geral"><span class="ico" data-ic="painel"></span><span class="lb">Painel geral</span></button>
+    <button data-t="posto" title="Por posto"><span class="ico" data-ic="posto"></span><span class="lb">Por posto</span></button>
+    <button data-t="ano" title="Visão anual"><span class="ico" data-ic="ano"></span><span class="lb">Visão anual</span></button>
+    <button data-t="tarefas" title="Tarefas"><span class="ico" data-ic="tarefas"></span><span class="lb">Tarefas</span><span class="badge" id="bdT" hidden></span></button>
+    <div class="sep"><span>Etapas</span></div>
+    <button data-t="vendas" title="Vendas"><span class="ico" data-ic="vendas"></span><span class="lb">Vendas</span><span class="badge" id="bdV" hidden></span></button>
+    <button data-t="remessas" title="Remessas"><span class="ico" data-ic="remessas"></span><span class="lb">Remessas</span><span class="badge" id="bdR" hidden></span></button>
+    <button data-t="banc" title="Bancária"><span class="ico" data-ic="banc"></span><span class="lb">Bancária</span></button>
+    <div class="sep"><span>Sistema</span></div>
+    <button data-t="rel" title="Relatórios"><span class="ico" data-ic="rel"></span><span class="lb">Relatórios</span></button>
+    <button data-t="cfg" title="Configurações"><span class="ico" data-ic="cfg"></span><span class="lb">Configurações</span></button>
   </div>
   <div class="cloud" id="cloudBox"></div>
 </aside>
@@ -357,18 +425,25 @@ select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;font:inhe
 <aside id="dr"><div class="dh"><button class="btn" id="dPrev" title="Dia anterior (←)">◀</button><div><b id="dTitle"></b><small id="dSub"></small></div><button class="btn" id="dNext" title="Próximo dia (→)">▶</button><button class="btn" id="dClose" title="Fechar (Esc)">✕</button></div><div class="db" id="dBody"></div></aside>
 <div id="sb"></div>
 <div id="toast"></div>
-<div id="gate"><div class="box">
-  <div class="lg"><div class="logo">C</div><div><h2 id="gTitle">Entrar</h2><div class="sub">Conciliações · seus dados na nuvem</div></div></div>
-  <div id="gLoad" class="spin">Conectando…</div>
-  <form id="gForm" style="display:none" autocomplete="on">
-    <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username" required>
-    <label for="gPass">Senha</label><input id="gPass" type="password" autocomplete="current-password" minlength="6" required>
-    <div id="gPass2w" style="display:none"><label for="gPass2">Confirmar senha</label><input id="gPass2" type="password" autocomplete="new-password" minlength="6"></div>
-    <div class="err" id="gErr"></div><div class="ok" id="gOk"></div>
-    <button class="btn pri" id="gGo" type="submit">Entrar</button>
-    <div class="row2"><button type="button" class="lnk" id="gMode">Criar uma conta</button><button type="button" class="lnk" id="gForgot">Esqueci minha senha</button></div>
-  </form>
-</div></div>
+<div id="gate"><div class="gw">
+  <div class="gl"><div class="gb"><svg viewBox="0 0 32 32" width="44" height="44" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg2)"/><path d="M21.4 10.9A8 8 0 1 0 21.4 21.1" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><path d="M12.6 16.3l2.9 2.9 5.4-5.7" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg><b>ConciliaFlow</b></div>
+    <div><h2>Concilie vendas, remessas e extratos em um só fluxo.</h2>
+    <ul><li>Acompanhe cada posto, dia a dia</li><li>Dados sincronizados na nuvem</li><li>Relatórios prontos para imprimir</li></ul></div>
+    <small>© ConciliaFlow</small></div>
+  <div class="box">
+    <div class="lg"><div class="logo"><svg viewBox="0 0 32 32" width="40" height="40" aria-hidden="true"><defs><linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6cff"/><stop offset="1" stop-color="#14b8a6"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#lg3)"/><path d="M21.4 10.9A8 8 0 1 0 21.4 21.1" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round"/><path d="M12.6 16.3l2.9 2.9 5.4-5.7" fill="none" stroke="#fff" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><h2 id="gTitle">Entrar</h2><div class="sub">Acesse sua conta ConciliaFlow</div></div></div>
+    <div id="gLoad" class="spin">Conectando…</div>
+    <form id="gForm" style="display:none" autocomplete="on">
+      <button type="button" class="btn gbtn" id="gGoogle"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>Continuar com o Google</button>
+      <div class="gdiv"><span>ou use seu e-mail</span></div>
+      <label for="gEmail">E-mail</label><input id="gEmail" type="email" autocomplete="username" required>
+      <label for="gPass">Senha</label><input id="gPass" type="password" autocomplete="current-password" minlength="6" required>
+      <div id="gPass2w" style="display:none"><label for="gPass2">Confirmar senha</label><input id="gPass2" type="password" autocomplete="new-password" minlength="6"></div>
+      <div class="err" id="gErr"></div><div class="ok" id="gOk"></div>
+      <button class="btn pri" id="gGo" type="submit">Entrar</button>
+      <div class="row2"><button type="button" class="lnk" id="gMode">Criar uma conta</button><button type="button" class="lnk" id="gForgot">Esqueci minha senha</button></div>
+    </form>
+  </div></div></div>
 <div id="printArea"></div>
 <input type="file" id="imp" accept=".json" style="display:none">
 
@@ -1319,7 +1394,7 @@ function renderCfg(){
   $('#addP').onclick=()=>{ let n=1; while(S.postos.some(p=>p.id==='p'+n)) n++; S.postos.push({id:'p'+n,nome:'Posto '+n}); save(); render(); };
   $('#ini').onchange=e=>{ if(e.target.value){ S.inicio=e.target.value; save(); toast('Data de início salva'); } };
   $('#tagsI').onchange=e=>{ S.tags=e.target.value.split(',').map(s=>s.trim().toUpperCase()).filter(Boolean); save(); };
-  $('#exp').onclick=()=>download(`backup-conciliacoes-${today()}.json`, JSON.stringify(S,null,1),'application/json');
+  $('#exp').onclick=()=>download(`backup-conciliaflow-${today()}.json`, JSON.stringify(S,null,1),'application/json');
   $('#impB').onclick=()=>$('#imp').click();
   $('#csv').onclick=exportCSV;
   $('#rst').onclick=()=>{ if(confirm('Apagar TODOS os dados? Exporte um backup antes.') && confirm('Tem certeza? Não dá para desfazer.')){ S=defaults(); migrate(); save(); render(); toast('Dados apagados'); } };
@@ -1473,6 +1548,58 @@ window.addEventListener('storage',e=>{ if(e.key===KEY){ S=load(); migrate(); ren
 render();
 updCloudUI();
 cloudInit();
+</script>
+
+<script>
+/* ConciliaFlow · ícones, barra lateral retrátil e login com Google */
+(function(){
+const P={
+painel:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+posto:'<path d="M3 22h12M4 9h10"/><path d="M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"/><path d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 4 0V9.8a2 2 0 0 0-.6-1.4L18 5"/>',
+ano:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',
+tarefas:'<path d="m3 17 2 2 4-4M3 7l2 2 4-4M13 6h8M13 12h8M13 18h8"/>',
+vendas:'<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+remessas:'<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+banc:'<path d="M3 22h18M6 18v-7M10 18v-7M14 18v-7M18 18v-7M12 2 3 7h18Z"/>',
+rel:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
+cfg:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8-6.2-3.3-6.2 3.3L8 14.2 3 9.3l6.9-1Z"/>',
+warn:'<path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3ZM12 9v4M12 17h.01"/>',
+down:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',up:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.7-9h1.8a4.5 4.5 0 1 1 0 9Z"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+cl:'<path d="m15 18-6-6 6-6"/>',cr:'<path d="m9 18 6-6-6-6"/>',cd:'<path d="m6 9 6 6 6-6"/>',
+refresh:'<path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/>',
+dots:'<path d="M12 5h.01M12 12h.01M12 19h.01"/>',menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',sq:'<rect x="4" y="4" width="16" height="16" rx="3"/>'};
+const ic=(n,c)=>'<svg class="i'+(c?' '+c:'')+'" viewBox="0 0 24 24" aria-hidden="true">'+P[n]+'</svg>';
+const nb=n=>'<b class="nb">'+n+'</b>';
+const M={'⛽':ic('posto'),'☑':ic('tarefas'),'⚠':ic('warn'),'⬇':ic('down'),'⇣':ic('down'),'⬆':ic('up'),'📅':ic('cal'),'🗓':ic('cal'),'★':ic('star','fill'),'☆':ic('star'),'✕':ic('x'),'✓':ic('check'),'✅':ic('check'),'＋':ic('plus'),'☐':ic('sq'),'☁':ic('cloud'),'▦':ic('ano'),'↻':ic('refresh'),'🔒':ic('lock'),'☰':ic('menu'),'⋮':ic('dots'),'◀':ic('cl'),'▶':ic('cr'),'▾':ic('cd'),'▸':ic('cr'),'📊':ic('rel'),'📈':ic('rel'),'⎙':ic('rel'),'⚙':ic('cfg'),'◧':ic('painel'),'①':nb(1),'②':nb(2),'③':nb(3)};
+const RT=new RegExp('('+Object.keys(M).join('|')+')'),RG=new RegExp(RT.source+'\uFE0F?','g');
+const SKIP='option,textarea,script,style,title,#printArea,.rp,#toast,#gate .gl';
+function sweep(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),L=[];let n;
+  while(n=w.nextNode()) if(RT.test(n.nodeValue)&&n.parentElement&&!n.parentElement.closest(SKIP)) L.push(n);
+  L.forEach(n=>{const t=document.createElement('template');t.innerHTML=n.nodeValue.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(RG,(m,c)=>M[c]);n.replaceWith(t.content);});}
+document.querySelectorAll('[data-ic]').forEach(e=>e.innerHTML=ic(e.dataset.ic));
+let q=0;const run=()=>{q=0;mo.disconnect();sweep(document.body);mo.observe(document.body,{childList:true,subtree:true,characterData:true});};
+const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);});run();
+/* barra lateral retrátil */
+const T=document.getElementById('sbT'),SK='conciliaflow_sidebar',mq=matchMedia('(max-width:800px)');T.innerHTML=ic('cl');
+function setMin(v,save){document.body.classList.toggle('sbmin',v);T.title=T.ariaLabel=v?'Expandir menu (Ctrl+B)':'Recolher menu (Ctrl+B)';if(save)try{localStorage.setItem(SK,v?'1':'0')}catch(e){}}
+let saved=null;try{saved=localStorage.getItem(SK)}catch(e){}
+setMin(mq.matches||saved==='1');
+T.onclick=()=>setMin(!document.body.classList.contains('sbmin'),true);
+document.getElementById('nav').addEventListener('click',()=>{if(mq.matches)setMin(true)});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();T.click();}});
+/* login com Google (Firebase Auth) */
+Object.assign(AUTHMSG,{'auth/popup-blocked':'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.','auth/unauthorized-domain':'Este endereço ainda não está autorizado no Firebase (Authentication → Settings → Authorized domains).','auth/operation-not-allowed':'O login com Google ainda não foi ativado no Firebase (Authentication → Sign-in method).','auth/operation-not-supported-in-this-environment':'O login com Google só funciona com o app publicado em um endereço https, não abrindo o arquivo direto do computador.','auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail. Entre com e-mail e senha.'});
+/* login com Google só funciona com o app publicado (https); aberto como arquivo, esconde o botão */
+if(location.protocol==='file:'){ const g=document.getElementById('gGoogle'), dv=document.querySelector('#gForm .gdiv'); if(g) g.style.display='none'; if(dv) dv.style.display='none'; }
+document.getElementById('gGoogle').onclick=async()=>{gMsg();const b=document.getElementById('gGoogle');b.disabled=true;
+  try{const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await firebase.auth().signInWithPopup(p);}
+  catch(e){if(e.code!=='auth/popup-closed-by-user'&&e.code!=='auth/cancelled-popup-request')gMsg(authMsg(e));}
+  b.disabled=false;};
+})();
 </script>
 </body>
 </html>
