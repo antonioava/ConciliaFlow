@@ -390,13 +390,24 @@ main{padding:24px 28px 96px}
   aside.side{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:var(--sw);flex:none}.wrap{margin-left:72px}
   body:not(.sbmin) aside.side{box-shadow:0 0 0 100vmax rgba(15,23,42,.5)}#sb{left:calc(50% + 36px);max-width:calc(95vw - 72px)}.top{padding:10px 16px}main{padding:18px 16px 96px}}
 /* ===== Ajustes mobile (iPhone / Safari iOS, safe areas, toque) ===== */
+.mnT{display:none}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 @media(max-width:800px){
   body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-  aside.side{height:100vh;height:100dvh;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));max-width:86vw;box-shadow:none}
-  body.sbmin aside.side{max-width:72px}
-  .wrap{margin-left:72px;min-width:0;max-width:100%}
+  body aside.side{display:none!important}
+  body.mnav aside.side{display:flex!important;position:fixed;left:0;top:0;bottom:0;width:272px;max-width:86vw;z-index:50;height:100vh;height:100dvh;padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:calc(12px + env(safe-area-inset-bottom));box-shadow:0 0 0 100vmax rgba(15,23,42,.5)}
+  body.mnav.sbmin aside.side{width:272px}
+  body.mnav.sbmin .bt,body.mnav.sbmin .lb{display:revert}
+  body.mnav.sbmin .nav button{justify-content:flex-start;padding:10px 12px}
+  body.mnav.sbmin .nav .sep{font-size:10px;height:auto;background:none;margin:14px 12px 6px;padding:14px 12px 6px}
+  body.mnav.sbmin .nav .badge{position:static;margin-left:auto}
+  body.mnav.sbmin .brand{padding:4px 0 20px;justify-content:flex-start}
+  body.mnav.sbmin .cloud b,body.mnav.sbmin .cloud button{display:revert}
+  body.mnav.sbmin .cloud .st{font-size:inherit;justify-content:flex-start;margin:0}
+  #sbT{display:none!important}
+  .mnT{display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;width:42px;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px;line-height:1;padding:0}
+  .wrap{margin-left:0;min-width:0;max-width:100%}
   .top{padding:calc(10px + env(safe-area-inset-top)) 14px 10px;gap:8px;min-height:0}
   .top h1{font-size:17px;width:100%}
   .pills{width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
@@ -428,9 +439,6 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
   #toast{top:calc(10px + env(safe-area-inset-top));right:12px;left:12px;text-align:center;max-width:none}
 }
 @media(max-width:480px){
-  body:not(.sbmin) aside.side{box-shadow:0 0 0 100vmax rgba(15,23,42,.5)}
-  body.sbmin aside.side{box-shadow:none}
-  #sbT{top:calc(22px + env(safe-area-inset-top))}
   .kpi .val{font-size:22px}
 }
 </style>
@@ -456,6 +464,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 </aside>
 <div class="wrap">
   <div class="top">
+    <button id="mnT" class="mnT" type="button" aria-label="Abrir menu">☰</button>
     <h1 id="pgT"></h1>
     <div class="pills" id="fp"></div>
     <div class="monthnav" id="mn">
@@ -1631,9 +1640,13 @@ const mo=new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run);});run();
 const T=document.getElementById('sbT'),SK='conciliaflow_sidebar',mq=matchMedia('(max-width:800px)');T.innerHTML=ic('cl');
 function setMin(v,save){document.body.classList.toggle('sbmin',v);T.title=T.ariaLabel=v?'Expandir menu (Ctrl+B)':'Recolher menu (Ctrl+B)';if(save)try{localStorage.setItem(SK,v?'1':'0')}catch(e){}}
 let saved=null;try{saved=localStorage.getItem(SK)}catch(e){}
-setMin(mq.matches||saved==='1');
+setMin(!mq.matches&&saved==='1');
 T.onclick=()=>setMin(!document.body.classList.contains('sbmin'),true);
-document.getElementById('nav').addEventListener('click',()=>{if(mq.matches)setMin(true)});
+document.getElementById('nav').addEventListener('click',()=>{if(mq.matches)document.body.classList.remove('mnav')});
+/* celular: menu escondido atrás do botão ☰ (sem barra lateral ocupando a tela) */
+const MN=document.getElementById('mnT');
+MN.onclick=()=>document.body.classList.toggle('mnav');
+document.addEventListener('click',e=>{if(mq.matches&&document.body.classList.contains('mnav')&&!e.target.closest('aside.side')&&!e.target.closest('#mnT'))document.body.classList.remove('mnav')});
 addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='b'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();T.click();}});
 /* login com Google (Firebase Auth) */
 Object.assign(AUTHMSG,{'auth/popup-blocked':'O navegador bloqueou a janela do Google. Libere pop-ups e tente de novo.','auth/unauthorized-domain':'Este endereço ainda não está autorizado no Firebase (Authentication → Settings → Authorized domains).','auth/operation-not-allowed':'O login com Google ainda não foi ativado no Firebase (Authentication → Sign-in method).','auth/operation-not-supported-in-this-environment':'O login com Google só funciona com o app publicado em um endereço https, não abrindo o arquivo direto do computador.','auth/account-exists-with-different-credential':'Já existe uma conta com este e-mail. Entre com e-mail e senha.'});
