@@ -1468,7 +1468,7 @@ let tT; function toast(m){ const t=$('#toast'); t.textContent=m; t.style.display
 /* ================= NUVEM (Firebase: login + banco de dados) ================= */
 const CFGKEY='conciliacoes_firebase_cfg', DEVKEY='conciliacoes_device_id';
 const FBV='10.12.2', FBURL=n=>`https://www.gstatic.com/firebasejs/${FBV}/firebase-${n}-compat.js`;
-const CLOUD={cfg:null,user:null,ref:null,unsub:null,state:'off',last:null,lastPush:0,timer:null,mode:'login'};
+const CLOUD={cfg:null,user:null,ref:null,unsub:null,state:'off',last:null,lastPush:0,timer:null,mode:'login',base:null};
 CLOUD.dev = localStorage.getItem(DEVKEY) || (()=>{ const d='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,7); localStorage.setItem(DEVKEY,d); return d; })();
 // projeto Firebase "conciliacoes-postos" (identificadores públicos do app web — não são senha)
 const FIREBASE_PADRAO={apiKey:"AIzaSyA0vmQ_d2AHwrpZkedycoGhl18Zvk9izqI",authDomain:"conciliacoes-postos.firebaseapp.com",projectId:"conciliacoes-postos",storageBucket:"conciliacoes-postos.firebasestorage.app",messagingSenderId:"670017403904",appId:"1:670017403904:web:11b93edab906ff92cface5"};
@@ -1512,7 +1512,7 @@ async function cloudInit(){
 function localTemDados(){ return Object.keys(S.dias||{}).length || (S.tarefas||[]).length; }
 /* Cópia de segurança: guarda a versão anterior dos dados locais antes de qualquer substituição vinda da nuvem. */
 function backupLocal(){ try{ const cur=localStorage.getItem(KEY); if(cur && localTemDados()) localStorage.setItem(KEY+'_bkp', cur); }catch(e){} }
-function applyRemote(x){ try{ const d=JSON.parse(x.dados); if(!d||d.v!==1) return; backupLocal(); S=d; S._ts=x.atualizadoEm; migrate(); localStorage.setItem(KEY, JSON.stringify(S)); CLOUD.last=Date.now(); CLOUD.state='ok'; render(); updCloudUI(); }catch(e){ console.error(e); } }
+function applyRemote(x){ try{ const d=JSON.parse(x.dados); if(!d||d.v!==1) return; backupLocal(); S=d; S._ts=x.atualizadoEm; CLOUD.base=x.atualizadoEm; migrate(); localStorage.setItem(KEY, JSON.stringify(S)); CLOUD.last=Date.now(); CLOUD.state='ok'; render(); updCloudUI(); }catch(e){ console.error(e); } }
 async function cloudStart(){
   const uid=CLOUD.user.uid; CLOUD.ref=firebase.firestore().collection('usuarios').doc(uid);
   const snap=await CLOUD.ref.get();
@@ -1521,7 +1521,7 @@ async function cloudStart(){
     if(outroDono){ S=defaults(); migrate(); }
     S._owner=uid; await cloudPushNow(); if(localTemDados()) toast('Seus dados deste computador foram enviados para a nuvem ✓');
   } else {
-    const x=snap.data(), lt=S._ts||0;
+    const x=snap.data(), lt=S._ts||0; CLOUD.base=x.atualizadoEm;
     if(outroDono || !localTemDados() || x.atualizadoEm>=lt) applyRemote(x);
     else if(x.dispositivo===CLOUD.dev) await cloudPushNow();
     else if(confirm('Este computador tem alterações mais novas que as da nuvem.\n\nOK = manter as DESTE COMPUTADOR (envia para a nuvem)\nCancelar = usar as DA NUVEM (substitui as deste computador)')) await cloudPushNow();
@@ -1547,8 +1547,26 @@ async function cloudPushNow(){
   const dados=JSON.stringify(S);
   if(dados.length>950000){ CLOUD.state='erro'; updCloudUI(); toast('Dados grandes demais para a nuvem (limite ~1 MB). Avise para dividirmos por ano.'); return; }
   CLOUD.state='saving'; updCloudUI();
-  try{ await CLOUD.ref.set({dados, atualizadoEm:S._ts, dispositivo:CLOUD.dev, email:CLOUD.user.email||'', versao:1}); CLOUD.lastPush=S._ts; CLOUD.last=Date.now(); CLOUD.state='ok'; }
-  catch(e){ CLOUD.state='erro'; console.error(e); toast(e.code==='permission-denied'?'Nuvem: as regras do Firestore bloquearam a gravação.':'Não foi possível salvar na nuvem agora. Tentarei de novo.'); }
+  try{
+    const ts=S._ts, base=CLOUD.base;
+    await firebase.firestore().runTransaction(async tx=>{
+      const snap=await tx.get(CLOUD.ref); const cur=snap.exists?snap.data():null;
+      // Proteção: se a nuvem recebeu uma versão mais nova depois da última que este aparelho viu,
+      // NÃO sobrescreve. Quem está desatualizado não apaga o trabalho dos outros.
+      if(cur && base!=null && (cur.atualizadoEm||0)>base){ const e=new Error('conflito'); e.conflito=cur; throw e; }
+      tx.set(CLOUD.ref,{dados, atualizadoEm:ts, dispositivo:CLOUD.dev, email:CLOUD.user.email||'', versao:1});
+    });
+    CLOUD.base=ts; CLOUD.lastPush=ts; CLOUD.last=Date.now(); CLOUD.state='ok'; }
+  catch(e){
+    if(e.conflito){ // guarda as mudanças deste aparelho e adota a versão mais nova da nuvem
+      try{ localStorage.setItem(KEY+'_conflito', JSON.stringify(S)); }catch(_){}
+      CLOUD.state='ok'; applyRemote(e.conflito); updCloudUI();
+      alert('Outro aparelho salvou alterações mais novas na nuvem. Este aparelho foi atualizado com a versão da nuvem.\n\nAs alterações que você acabou de fazer aqui foram guardadas no navegador (conciliacoes_app_v2_conflito). Se precisar, refaça-as.');
+      return;
+    }
+    CLOUD.state='erro'; console.error(e); toast(e.code==='permission-denied'?'Nuvem: as regras do Firestore bloquearam a gravação.':'Não foi possível salvar na nuvem agora. Tentarei de novo.'); }
+  updCloudUI(); return;
+  
   updCloudUI();
 }
 function cloudPush(){ if(!CLOUD.ref) return; CLOUD.state='saving'; updCloudUI(); clearTimeout(CLOUD.timer); CLOUD.timer=setTimeout(cloudPushNow,1200); }
