@@ -1510,7 +1510,9 @@ async function cloudInit(){
     gate('off'); updCloudUI(); });
 }
 function localTemDados(){ return Object.keys(S.dias||{}).length || (S.tarefas||[]).length; }
-function applyRemote(x){ try{ const d=JSON.parse(x.dados); if(!d||d.v!==1) return; S=d; S._ts=x.atualizadoEm; migrate(); localStorage.setItem(KEY, JSON.stringify(S)); CLOUD.last=Date.now(); CLOUD.state='ok'; render(); updCloudUI(); }catch(e){ console.error(e); } }
+/* Cópia de segurança: guarda a versão anterior dos dados locais antes de qualquer substituição vinda da nuvem. */
+function backupLocal(){ try{ const cur=localStorage.getItem(KEY); if(cur && localTemDados()) localStorage.setItem(KEY+'_bkp', cur); }catch(e){} }
+function applyRemote(x){ try{ const d=JSON.parse(x.dados); if(!d||d.v!==1) return; backupLocal(); S=d; S._ts=x.atualizadoEm; migrate(); localStorage.setItem(KEY, JSON.stringify(S)); CLOUD.last=Date.now(); CLOUD.state='ok'; render(); updCloudUI(); }catch(e){ console.error(e); } }
 async function cloudStart(){
   const uid=CLOUD.user.uid; CLOUD.ref=firebase.firestore().collection('usuarios').doc(uid);
   const snap=await CLOUD.ref.get();
@@ -1527,10 +1529,17 @@ async function cloudStart(){
     S._owner=uid; localStorage.setItem(KEY, JSON.stringify(S));
   }
   // atualizações em tempo real vindas de outro computador/aba
+  listenRemote();
+  CLOUD.state='ok'; CLOUD.last=Date.now(); render();
+}
+/* Escuta a nuvem em tempo real. Se a escuta cair (erro de rede etc.), tenta de novo sozinha:
+   antes ela ficava morta, e este computador podia sobrescrever a nuvem com dados desatualizados. */
+function listenRemote(){
+  if(CLOUD.unsub){ try{ CLOUD.unsub(); }catch(e){} CLOUD.unsub=null; }
+  if(!CLOUD.ref) return;
   CLOUD.unsub=CLOUD.ref.onSnapshot(d=>{ if(!d.exists || d.metadata.hasPendingWrites) return; const x=d.data();
     if(x.atualizadoEm>(S._ts||0)){ applyRemote(x); if(x.dispositivo!==CLOUD.dev) toast('Atualizado com alterações de outro computador'); } },
-    e=>{ CLOUD.state='erro'; updCloudUI(); });
-  CLOUD.state='ok'; CLOUD.last=Date.now(); render();
+    e=>{ console.error(e); CLOUD.state='erro'; updCloudUI(); if(CLOUD.user) setTimeout(()=>{ if(CLOUD.user && CLOUD.ref) listenRemote(); }, 15000); });
 }
 async function cloudPushNow(){
   if(!CLOUD.ref) return; clearTimeout(CLOUD.timer); CLOUD.timer=null;
@@ -1600,6 +1609,10 @@ document.addEventListener('keydown',e=>{
 window.addEventListener('storage',e=>{ if(e.key===KEY){ S=load(); migrate(); render(); } });
 render();
 updCloudUI();
+/* pede ao navegador para não apagar os dados deste endereço por falta de espaço ou desuso */
+try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+/* o arquivo local (file://) tem um localStorage separado do site do GitHub: avisa para não se perder */
+if(location.protocol==='file:') setTimeout(()=>toast('Aberto como arquivo local: estes dados ficam só neste endereço. Para ver os mesmos dados, use o link do GitHub Pages.'), 3500);
 cloudInit();
 </script>
 
