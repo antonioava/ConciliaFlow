@@ -885,14 +885,15 @@ function renderDrawer(){
   const rb={rec:T('Recebida','t-ok'),ger:T('Gerada','t-ger'),pend:T('A gerar','t-pend'),bloq:T('Bloqueada','t-div'),'':T('Aguardando vendas','t-gray')}[sr];
   const bb={ok:T('OK','t-ok'),div:T('Divergência','t-div'),rel:T('Relatório mensal','t-ok'),'':T('Pendente','t-gray')}[sbb];
   const REP_L={ind:'Relatório individual',cons:'Relatório consolidado'};
-  const bRep=b.rep?T(REP_L[b.rep],'t-ok'):'';
+  const vRep=(v.s==='div'&&v.rep)?T(REP_L[v.rep],'t-ok'):'';
   const tags=Array.from(new Set([...S.tags,...(v.tags||[])]));
   $('#dBody').innerHTML=`
-  <div class="stage"><h4><span class="num">1</span>Conciliação de vendas ${vb}</h4>
+  <div class="stage"><h4><span class="num">1</span>Conciliação de vendas ${vb} ${vRep}</h4>
     <div class="row"><button class="btn ok" data-a="vOk">✓ Tudo OK</button><button class="btn bad" data-a="vDiv">Divergência</button><button class="btn" data-a="vClr">Limpar</button></div>
     ${v.s==='div'?`<div class="chips">${tags.map(t=>`<button class="chip ${(v.tags||[]).includes(t)?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-a="tagNew">+ outra</button></div>
       <textarea id="vNota" rows="2" placeholder="Detalhe da divergência (valor, bandeira, NSU...)">${esc(v.nota||'')}</textarea>
       <label class="ck"><input type="checkbox" id="vRes" ${v.resolvido?'checked':''}> Divergência resolvida (libera a remessa)</label>`:''}
+    ${v.s==='div'?`<div class="row"><span class="hint" style="align-self:center">Relatório de divergência enviado aos superiores:</span><button class="btn ${v.rep==='ind'?'ok':''}" data-a="vRepInd">Individual</button><button class="btn ${v.rep==='cons'?'ok':''}" data-a="vRepCons">Consolidado</button></div>`:''}
     ${v.at?`<div class="hint">Marcado em ${esc(v.at)}</div>`:''}
   </div>
   <div class="stage ${vok?'':'lock'}"><h4><span class="num">2</span>Remessa ${rb}</h4>
@@ -901,9 +902,8 @@ function renderDrawer(){
     <label class="ck"><input type="checkbox" id="rR" ${x.rc?'checked':''} ${x.g?'':'disabled'}> Remessa recebida ${x.rAt?`<span class="hint">em ${esc(x.rAt)}</span>`:''}</label>
     ${(x.g&&!vok)?'<div class="hint" style="color:var(--div)">⚠ Remessa marcada como gerada, mas as vendas deste dia não estão OK.</div>':''}
   </div>
-  <div class="stage"><h4><span class="num">3</span>Conciliação bancária ${bb} ${bRep}</h4>
+  <div class="stage"><h4><span class="num">3</span>Conciliação bancária ${bb}</h4>
     <div class="row"><button class="btn ok" data-a="bOk">✓ OK</button><button class="btn bad" data-a="bDiv">Divergência</button><button class="btn" data-a="bClr">Limpar</button></div>
-    <div class="row"><span class="hint" style="align-self:center">Relatório gerado:</span><button class="btn ${b.rep==='ind'?'ok':''}" data-a="bRepInd">Relatório individual</button><button class="btn ${b.rep==='cons'?'ok':''}" data-a="bRepCons">Relatório consolidado</button></div>
     ${b.s?`<textarea id="bNota" rows="2" style="margin-top:8px" placeholder="Observação (ex: crédito não caiu, tarifa a maior...)">${esc(b.nota||'')}</textarea>`:''}
     <label class="ck"><input type="checkbox" id="bRel" ${relMes(pid,ym(ds))?'checked':''}> Relatório de ${MESES[+ds.slice(5,7)-1]} enviado (mês inteiro)</label>
   </div>
@@ -919,8 +919,8 @@ function renderDrawer(){
       if(a==='bOk') y.b.s='ok';
       if(a==='bDiv') y.b.s='div';
       if(a==='bClr') y.b={};
-      if(a==='bRepInd') y.b.rep = y.b.rep==='ind' ? undefined : 'ind';
-      if(a==='bRepCons') y.b.rep = y.b.rep==='cons' ? undefined : 'cons';
+      if(a==='vRepInd') y.v.rep = y.v.rep==='ind' ? undefined : 'ind';
+      if(a==='vRepCons') y.v.rep = y.v.rep==='cons' ? undefined : 'cons';
     }); render();
   });
   body.querySelectorAll('[data-tag]').forEach(c=>c.onclick=()=>{ const t=c.dataset.tag; upd(pid,ds,y=>{const s=new Set(y.v.tags||[]); s.has(t)?s.delete(t):s.add(t); y.v.tags=[...s];}); render(); });
