@@ -441,6 +441,19 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 @media(max-width:480px){
   .kpi .val{font-size:22px}
 }
+.kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:10px}
+.dv{display:grid;grid-template-columns:110px 1fr auto;gap:12px;align-items:center}
+.dvd small{display:block;color:var(--mute)}
+.dvgo{color:var(--acc);font-size:12px;font-weight:600}
+.kcol{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:10px;min-height:180px}
+.kh{font-weight:700;font-size:13px;display:flex;justify-content:space-between;margin-bottom:8px}
+.kh em{font-style:normal;color:var(--mute)}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px}
+.kt{font-weight:600;font-size:14px;margin-bottom:6px}
+.kmeta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.kmv{display:flex;gap:6px}
+.kempty{color:var(--mute);font-size:12px;text-align:center;padding:14px 0}
+@media(max-width:800px){.kan{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -468,7 +481,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
     <h1 id="pgT"></h1>
     <div class="pills" id="fp"></div>
     <div class="monthnav" id="mn">
-      <button class="btn" id="mPrev">◀</button><b id="mLbl"></b><button class="btn" id="mNext">▶</button><button class="btn" id="mToday">Hoje</button>
+      <button class="btn" id="mPrev">◀</button><b id="mLbl"></b><button class="btn" id="mNext">▶</button><button class="btn" id="mToday">Hoje</button><input type="month" id="mPick" title="Ir para mês e ano" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff">
     </div>
   </div>
   <main id="app"></main>
@@ -519,7 +532,7 @@ function migrate(){ if(!S.listas){ S.listas=[{id:'l1',nome:'Minhas tarefas'}]; }
 migrate();
 function save(){ S._ts=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Erro ao salvar no navegador'); } if(typeof cloudPush==='function') cloudPush(); }
 
-const UI = {anoMod:'all', tk:{lista:'l1', ord:'minha', open:null, showDone:false, drag:null}, tab:'painel', fp:'all', y:0, m:0, sel:new Set(), selMode:false, lastSel:null, open:null};
+const UI = {anoMod:'all', tk:{lista:'l1', ord:'minha', open:null, showDone:false, drag:null, view:'lista'}, tab:'painel', fp:'all', y:0, m:0, sel:new Set(), selMode:false, lastSel:null, open:null};
 (()=>{ const t=new Date(); UI.y=t.getFullYear(); UI.m=t.getMonth(); })();
 
 /* ================= DATAS ================= */
@@ -615,6 +628,8 @@ function render(){
   $('#mLbl').textContent = MESES[UI.m]+' '+UI.y;
   $('#mn').style.visibility = ['cfg','tarefas','rel'].includes(UI.tab)?'hidden':'visible';
   if(UI.tab==='ano') $('#mLbl').textContent = 'Ano '+UI.y;
+  $('#mPick').value = UI.y+'-'+String(UI.m+1).padStart(2,'0');
+  $('#mPick').onchange = e=>{ if(!e.target.value) return; UI.y=+e.target.value.slice(0,4); UI.m=+e.target.value.slice(5,7)-1; render(); };
   renderFP();
   // badges
   let nd=0, ng=0; for(const p of S.postos){ const o=pendPosto(p); nd+=o.div.length+o.semV.length; ng+=o.aGerar.length+o.aReceber.length; }
@@ -696,7 +711,9 @@ function divTipoCard(postos){
 }
 function divListCard(postos){
   const L=[]; for(const p of postos) for(const d of pendPosto(p).div) L.push({p,d,v:rec(p.id,d).v||{}});
-  return `<div class="card"><h3>⚠ Divergências abertas<small>${L.length}</small></h3>${L.length?L.map(x=>`<div class="pi" data-p="${x.p.id}" data-d="${x.d}"><span class="tag t-div">${esc((x.v.tags||[]).join(' ')||'DIVERG.')}</span><b style="white-space:nowrap">${esc(x.p.nome)} · ${br(x.d)}</b><span class="muted">${esc(x.v.nota||'')}</span></div>`).join(''):'<div class="none">Nenhuma ✓</div>'}</div>`;
+  L.sort((a,b)=>a.d.localeCompare(b.d)||a.p.nome.localeCompare(b.p.nome));
+  const rows=L.map(x=>`<div class="pi dv" data-p="${x.p.id}" data-d="${x.d}"><div class="dvd"><b>${br(x.d)}</b><small>${esc(x.p.nome)}</small></div><div class="dvt">${(x.v.tags||[]).map(t=>`<span class="tag t-div">${esc(t)}</span>`).join('')||'<span class="tag t-div">Divergência</span>'}${x.v.nota?`<div class="muted">${esc(x.v.nota)}</div>`:''}</div><span class="dvgo">Abrir dia →</span></div>`).join('');
+  return `<div class="card"><h3>⚠ Divergências abertas<small>${L.length} em aberto · clique para abrir o dia</small></h3>${L.length?rows:'<div class="none">Nenhuma divergência em aberto ✓</div>'}</div>`;
 }
 
 /* ---------- painel geral ---------- */
@@ -717,8 +734,6 @@ function renderPainel(){
   const postos=postosVis();
   let h = kpiTiles(postos);
   h += `<div class="g g-2" style="margin-bottom:16px">${tarefasCard()}${divListCard(postos)}</div>`;
-  h += `<div style="margin-bottom:16px">${matrixCard(postos)}</div>`;
-  h += divTipoCard(postos);
   app.innerHTML=h;
   app.querySelectorAll('.mc,.pi[data-d]').forEach(e=>e.onclick=()=>openDrawer(e.dataset.p,e.dataset.d));
   const inp=$('#pqNew');
@@ -739,7 +754,7 @@ function renderPosto(){
   h += kpiTiles([p]);
   h += `<div class="toolbar"><button class="btn ${UI.selMode?'on':''}" id="selT">${UI.selMode?'✓ Modo seleção ('+UI.sel.size+') — clique para sair':'☐ Selecionar dias'}</button><span class="sub">Com o modo ligado, clique nos dias que quiser · Shift+clique seleciona um intervalo · Ctrl+clique também funciona sem o modo</span></div>`;
   h += `<div class="g g-3" style="margin-bottom:16px">${['vendas','remessas','banc'].map(m=>calCard(m,p,true)).join('')}</div>`;
-  h += `<div class="g g-2">${actionsCard([p],'Pendências deste posto')}${divListCard([p])}</div>`;
+  h += `<div class="g g-2">${divListCard([p])}</div>`;
   app.innerHTML=h;
   bindActs(); bindCal(); bindSelT();
   app.querySelectorAll('.pi[data-d]').forEach(e=>e.onclick=()=>openDrawer(e.dataset.p,e.dataset.d));
@@ -884,16 +899,13 @@ function renderDrawer(){
   const vb={ok:T('OK','t-ok'),div:T('Divergência','t-div'),res:T('Resolvida','t-ger'),'':T('Pendente','t-gray')}[sv];
   const rb={rec:T('Recebida','t-ok'),ger:T('Gerada','t-ger'),pend:T('A gerar','t-pend'),bloq:T('Bloqueada','t-div'),'':T('Aguardando vendas','t-gray')}[sr];
   const bb={ok:T('OK','t-ok'),div:T('Divergência','t-div'),rel:T('Relatório mensal','t-ok'),'':T('Pendente','t-gray')}[sbb];
-  const REP_L={ind:'Relatório individual',cons:'Relatório consolidado'};
-  const vRep=(v.s==='div'&&v.rep)?T(REP_L[v.rep],'t-ok'):'';
   const tags=Array.from(new Set([...S.tags,...(v.tags||[])]));
   $('#dBody').innerHTML=`
-  <div class="stage"><h4><span class="num">1</span>Conciliação de vendas ${vb} ${vRep}</h4>
+  <div class="stage"><h4><span class="num">1</span>Conciliação de vendas ${vb}</h4>
     <div class="row"><button class="btn ok" data-a="vOk">✓ Tudo OK</button><button class="btn bad" data-a="vDiv">Divergência</button><button class="btn" data-a="vClr">Limpar</button></div>
     ${v.s==='div'?`<div class="chips">${tags.map(t=>`<button class="chip ${(v.tags||[]).includes(t)?'on':''}" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}<button class="chip" data-a="tagNew">+ outra</button></div>
       <textarea id="vNota" rows="2" placeholder="Detalhe da divergência (valor, bandeira, NSU...)">${esc(v.nota||'')}</textarea>
       <label class="ck"><input type="checkbox" id="vRes" ${v.resolvido?'checked':''}> Divergência resolvida (libera a remessa)</label>`:''}
-    ${v.s==='div'?`<div class="row"><span class="hint" style="align-self:center">Relatório de divergência enviado aos superiores:</span><button class="btn ${v.rep==='ind'?'ok':''}" data-a="vRepInd">Individual</button><button class="btn ${v.rep==='cons'?'ok':''}" data-a="vRepCons">Consolidado</button></div>`:''}
     ${v.at?`<div class="hint">Marcado em ${esc(v.at)}</div>`:''}
   </div>
   <div class="stage ${vok?'':'lock'}"><h4><span class="num">2</span>Remessa ${rb}</h4>
@@ -919,8 +931,6 @@ function renderDrawer(){
       if(a==='bOk') y.b.s='ok';
       if(a==='bDiv') y.b.s='div';
       if(a==='bClr') y.b={};
-      if(a==='vRepInd') y.v.rep = y.v.rep==='ind' ? undefined : 'ind';
-      if(a==='vRepCons') y.v.rep = y.v.rep==='cons' ? undefined : 'cons';
     }); render();
   });
   body.querySelectorAll('[data-tag]').forEach(c=>c.onclick=()=>{ const t=c.dataset.tag; upd(pid,ds,y=>{const s=new Set(y.v.tags||[]); s.has(t)?s.delete(t):s.add(t); y.v.tags=[...s];}); render(); });
@@ -946,6 +956,7 @@ function nextDate(d,r){
 function tkVisiveis(){
   const L=UI.tk.lista;
   let arr = L==='*star' ? S.tarefas.filter(t=>t.estrela) : L==='*hoje' ? S.tarefas.filter(t=>t.data && t.data<=today()) : S.tarefas.filter(t=>t.lista===L);
+  if(UI.fp && UI.fp!=='all') arr=arr.filter(t=>t.posto===UI.fp);
   const ord=UI.tk.ord;
   const byData=(a,b)=>(a.data||'9999').localeCompare(b.data||'9999');
   if(ord==='data') arr.sort(byData);
@@ -959,6 +970,14 @@ function dateTag(d){
   const t=today(); let c='t-gray', txt=brFull(d).slice(0,5);
   if(d<t){ c='t-div'; txt='Atrasada · '+txt; } else if(d===t){ c='t-pend'; txt='Hoje'; } else if(d===addD(t,1)){ txt='Amanhã'; }
   return `<span class="tag ${c}">📅 ${txt}</span>`;
+}
+function kanbanHTML(arr){
+  const cols=[['afazer','A fazer'],['andamento','Em andamento'],['feito','Feito']];
+  const colOf=t=>t.feita?'feito':(t.status==='andamento'?'andamento':'afazer');
+  const card=t=>{ const col=colOf(t); const prev=col==='feito'?'andamento':'afazer', next=col==='afazer'?'andamento':'feito';
+    return `<div class="kcard"><div class="kt">${esc(t.titulo)}</div><div class="kmeta">${t.data?dateTag(t.data):''}${t.posto?` <span class="tag t-gray">${esc(pName(t.posto))}</span>`:''}</div>
+      <div class="kmv">${col!=='afazer'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${prev}">◀</button>`:''}${col!=='feito'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${next}">${next==='feito'?'✓ Concluir':'▶ Iniciar'}</button>`:''}</div></div>`; };
+  return `<div class="kan">${cols.map(([k,l])=>{ const items=arr.filter(t=>colOf(t)===k); return `<div class="kcol"><div class="kh">${l}<em>${items.length}</em></div>${items.map(card).join('')||'<div class="kempty">Nenhuma</div>'}</div>`; }).join('')}</div>`;
 }
 function renderTarefas(){
   const L=UI.tk.lista;
@@ -974,15 +993,21 @@ function renderTarefas(){
     ${S.listas.map(l=>`<button class="li ${UI.tk.lista===l.id?'on':''}" data-l="${l.id}">☰ ${esc(l.nome)}<em>${cnt(l.id)||''}</em></button>`).join('')}
     <div class="sep2"></div><button class="li" id="novaL" style="color:var(--acc)">＋ Nova lista</button></div>
   <div><div class="tkhead"><h2>${esc(curNome)}</h2>
+    <div class="pills" style="margin-left:auto"><button class="${UI.tk.view==='lista'?'on':''}" id="vLista">☰ Lista</button><button class="${UI.tk.view==='kanban'?'on':''}" id="vKan">▦ Kanban</button></div>
     <select id="tkOrd"><option value="minha">Minha ordem</option><option value="data">Por data</option><option value="estrela">Com estrela primeiro</option><option value="posto">Por posto</option></select>
     ${virtual?'':`<button class="btn" id="renL">Renomear</button>${S.listas.length>1?'<button class="btn" id="delL">Excluir lista</button>':''}`}</div>
     <div class="addrow"><span class="plus">＋</span><input id="tkNew" placeholder="Adicionar uma tarefa e pressionar Enter"><input type="date" id="tkNewD" style="flex:0 0 150px;font-weight:400;border:1px solid var(--line);border-radius:8px"></div>
-    <div id="tkList">${abertas.map(taskRow).join('') || (feitas.length?'':`<div class="empty"><b>☑</b>Nenhuma tarefa aqui. Adicione a primeira acima.</div>`)}</div>
-    ${feitas.length?`<div class="donehd" id="tkDoneT">${UI.tk.showDone?'▾':'▸'} Concluídas (${feitas.length}) <button class="btn sm" id="tkClr" style="margin-left:auto">Excluir concluídas</button></div>${UI.tk.showDone?feitas.map(taskRow).join(''):''}`:''}
+    ${UI.tk.view==='kanban' ? kanbanHTML(arr) : `<div id="tkList">${abertas.map(taskRow).join('') || (feitas.length?'':`<div class="empty"><b>☑</b>Nenhuma tarefa aqui. Adicione a primeira acima.</div>`)}</div>
+    ${feitas.length?`<div class="donehd" id="tkDoneT">${UI.tk.showDone?'▾':'▸'} Concluídas (${feitas.length}) <button class="btn sm" id="tkClr" style="margin-left:auto">Excluir concluídas</button></div>${UI.tk.showDone?feitas.map(taskRow).join(''):''}`:''}`}
   </div></div>`;
   app.innerHTML=h;
   $('#tkOrd').value=UI.tk.ord;
   $('#tkOrd').onchange=e=>{UI.tk.ord=e.target.value; render();};
+  $('#vLista').onclick=()=>{UI.tk.view='lista'; render();};
+  $('#vKan').onclick=()=>{UI.tk.view='kanban'; render();};
+  app.querySelectorAll('[data-kmv]').forEach(b=>b.onclick=()=>{ const t=S.tarefas.find(x=>x.id===b.dataset.kid); if(!t) return; const to=b.dataset.kmv;
+    if(to==='feito'){ concluirTarefa(t,true); t.status=''; } else { if(t.feita) concluirTarefa(t,false); t.status = to==='andamento'?'andamento':''; }
+    save(); render(); });
   app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{UI.tk.lista=b.dataset.l; UI.tk.open=null; render();});
   $('#novaL').onclick=()=>{ const n=prompt('Nome da nova lista:'); if(!n) return; const id='l'+uid(); S.listas.push({id,nome:n.trim()}); UI.tk.lista=id; save(); render(); };
   const rl=$('#renL'); if(rl) rl.onclick=()=>{ const l=S.listas.find(x=>x.id===UI.tk.lista); const n=prompt('Novo nome:',l.nome); if(n){ l.nome=n.trim(); save(); render(); } };
@@ -1087,7 +1112,7 @@ function renderAno(){
     const pc=mm=>{ const f=md.filter(d=>d<=t&&doneIn(mm,p.id,d)).length; return mdev.length?Math.min(100,f/mdev.length*100):(f?100:0); };
     h+=`<div data-gm="${m}" title="${MESES[m]}"><div class="b3">${['vendas','remessas','banc'].map(mm=>`<i style="height:${pc(mm)}%;background:${MODCOL[mm]}"></i>`).join('')}</div><span>${MESES[m].slice(0,3)}</span></div>`;
   }
-  h+=`</div></div>`+`<div class="toolbar"><button class="btn ${UI.selMode?'on':''}" id="selT">${UI.selMode?'✓ Modo seleção ('+UI.sel.size+') — clique para sair':'☐ Selecionar dias'}</button><span class="sub">Com o modo ligado, clique nos dias que quiser · Shift+clique seleciona um intervalo · Ctrl+clique também funciona sem o modo</span></div>`+`<div class="g g-ano">`;
+  h+=`</div></div><div class="card" style="margin-bottom:16px"><div class="sub" style="display:flex;gap:16px;flex-wrap:wrap"><span><i class="sw" style="background:${MODCOL.vendas}"></i> Vendas</span><span><i class="sw" style="background:${MODCOL.remessas}"></i> Remessas</span><span><i class="sw" style="background:${MODCOL.banc}"></i> Bancária</span><span><i class="sw" style="background:var(--div)"></i> Divergência</span></div></div><div class="toolbar"><button class="btn ${UI.selMode?'on':''}" id="selT">${UI.selMode?'✓ Modo seleção ('+UI.sel.size+') — clique para sair':'☐ Selecionar dias'}</button><span class="sub">Com o modo ligado, clique nos dias que quiser · Shift+clique seleciona um intervalo · Ctrl+clique também funciona sem o modo</span></div>`+`<div class="g g-ano">`;
   for(let m=0;m<12;m++){
     const md=days.filter(d=>+d.slice(5,7)===m+1), first=parse(md[0]).getDay();
     const mdev=md.filter(d=>d>=S.inicio&&d<=ont);
@@ -1107,6 +1132,7 @@ function renderAno(){
     h+='</div></div>';
   }
   h+='</div>';
+  h+=`<div style="margin-top:16px">${divListCard([p])}</div>`;
   app.innerHTML=h;
   app.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{UI.anoMod=b.dataset.am; UI.sel.clear(); UI.selMode=false; render();});
   app.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{UI.m=+b.dataset.gm; UI.tab='posto'; render();});
