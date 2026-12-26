@@ -458,6 +458,17 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 .dvgo{white-space:nowrap}
 .bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--div-bg);border:1px solid #f2b8b8;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
 .hintp{font-size:12px;color:var(--res);margin-top:8px;font-weight:600}
+.mwrap{position:relative}
+.mlbl{min-width:150px;font-weight:650;text-transform:capitalize}
+.mpop{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(15,23,42,.14);padding:10px;z-index:60;width:264px;max-width:calc(100vw - 24px)}
+.mpop .yr{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:8px}
+.mpop .mg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.mpop .mg button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 4px;font:inherit;font-size:13px;color:var(--ink);cursor:pointer}
+.mpop .mg button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.mpop .mg button.cur{border-color:var(--acc)}
+.mpop .yr .btn{min-height:34px;min-width:38px}
+.monthnav{position:relative}
+@media(max-width:800px){.mwrap{position:static}.mpop{left:0;right:0;width:auto;max-width:none;top:calc(100% + 6px)}.mlbl{min-width:0}}
 </style>
 </head>
 <body>
@@ -485,7 +496,7 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
     <h1 id="pgT"></h1>
     <div class="pills" id="fp"></div>
     <div class="monthnav" id="mn">
-      <button class="btn" id="mPrev">◀</button><b id="mLbl"></b><button class="btn" id="mNext">▶</button><button class="btn" id="mToday">Hoje</button><input type="month" id="mPick" title="Ir para mês e ano" style="font:inherit;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#fff">
+      <button class="btn" id="mPrev" title="Mês anterior">◀</button><div class="mwrap"><button class="btn mlbl" id="mLbl" aria-haspopup="dialog" aria-expanded="false"></button><div class="mpop" id="mPop" hidden></div></div><button class="btn" id="mNext" title="Próximo mês">▶</button><button class="btn" id="mToday">Hoje</button>
     </div>
   </div>
   <main id="app"></main>
@@ -626,14 +637,29 @@ const app = $('#app');
 const TITLES = {painel:'Painel geral', posto:'Por posto', ano:'Visão anual', rel:'Relatórios', tarefas:'Tarefas', vendas:'1 · Conciliação de vendas', remessas:'2 · Remessas geradas / recebidas', banc:'3 · Conciliação bancária', cfg:'Configurações'};
 let ACTS=[];
 
+let mPopOpen=false;
+function paintMonthPop(){
+  const pop=$('#mPop'); if(!pop) return;
+  UI.pickY = UI.pickY ?? UI.y;
+  pop.innerHTML = `<div class="yr"><button class="btn" id="pyPrev">◀</button><span>${UI.pickY}</span><button class="btn" id="pyNext">▶</button></div>
+    <div class="mg">${MESES.map((m,i)=>`<button data-pm="${i}" class="${(UI.pickY===UI.y&&i===UI.m)?'on':(UI.pickY===new Date().getFullYear()&&i===new Date().getMonth())?'cur':''}">${m.slice(0,3)}</button>`).join('')}</div>`;
+  $('#pyPrev').onclick=e=>{ e.stopPropagation(); UI.pickY--; paintMonthPop(); };
+  $('#pyNext').onclick=e=>{ e.stopPropagation(); UI.pickY++; paintMonthPop(); };
+  pop.querySelectorAll('[data-pm]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); UI.y=UI.pickY; UI.m=+b.dataset.pm; mPopOpen=false; render(); });
+  pop.hidden = !mPopOpen; $('#mLbl').setAttribute('aria-expanded', String(mPopOpen));
+}
+function bindMonthPop(){
+  const lbl=$('#mLbl'); if(!lbl) return;
+  lbl.onclick=e=>{ e.stopPropagation(); mPopOpen=!mPopOpen; UI.pickY=UI.y; paintMonthPop(); };
+  if(!window._mPopDoc){ window._mPopDoc=true; document.addEventListener('click',e=>{ if(mPopOpen && !e.target.closest('#mPop') && !e.target.closest('#mLbl')){ mPopOpen=false; const pop=$('#mPop'); if(pop) pop.hidden=true; } }); document.addEventListener('keydown',e=>{ if(e.key==='Escape' && mPopOpen){ mPopOpen=false; const pop=$('#mPop'); if(pop) pop.hidden=true; } }); }
+}
 function render(){
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===UI.tab));
   $('#pgT').textContent = TITLES[UI.tab];
   $('#mLbl').textContent = MESES[UI.m]+' '+UI.y;
   $('#mn').style.visibility = ['cfg','tarefas','rel'].includes(UI.tab)?'hidden':'visible';
   if(UI.tab==='ano') $('#mLbl').textContent = 'Ano '+UI.y;
-  $('#mPick').value = UI.y+'-'+String(UI.m+1).padStart(2,'0');
-  $('#mPick').onchange = e=>{ if(!e.target.value) return; UI.y=+e.target.value.slice(0,4); UI.m=+e.target.value.slice(5,7)-1; render(); };
+  bindMonthPop(); paintMonthPop();
   renderFP();
   // badges
   let nd=0, ng=0; for(const p of S.postos){ const o=pendPosto(p); nd+=o.div.length+o.semV.length; ng+=o.aGerar.length+o.aReceber.length; }
