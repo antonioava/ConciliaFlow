@@ -454,6 +454,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 .kmv{display:flex;gap:6px}
 .kempty{color:var(--mute);font-size:12px;text-align:center;padding:14px 0}
 @media(max-width:800px){.kan{grid-template-columns:1fr}}
+.pills button.on,.pills button.on:hover{color:#fff}
+.dvgo{white-space:nowrap}
+.bulk{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--div-bg);border:1px solid #f2b8b8;border-radius:10px;padding:10px 12px;margin:8px 0;font-size:13px}
+.hintp{font-size:12px;color:var(--res);margin-top:8px;font-weight:600}
 </style>
 </head>
 <body>
@@ -600,10 +604,10 @@ function proximasAcoes(postos){
   const A=[];
   if(UI.tab==='posto'){
     for(const t of tarefasHoje()){
-      if(UI.tab==='posto' && t.posto!==postos[0].id) continue;
-      if(UI.tab==='painel' && UI.fp!=='all' && t.posto && t.posto!==UI.fp) continue;
+      if(UI.tab==='posto' && postoOf(t)!==postos[0].id) continue;
+      if(UI.tab==='painel' && UI.fp!=='all' && postoOf(t) && postoOf(t)!==UI.fp) continue;
       const late=t.data<today();
-      A.push({pri:late?0.4:0.6, ico:'☑', bg:late?'var(--div-bg)':'var(--acc-bg)', fg:late?'var(--div)':'var(--acc)', t:'Tarefa: '+t.titulo, s:(late?'Atrasada · ':'Hoje · ')+brFull(t.data)+(t.posto?' · '+pName(t.posto):''), task:t.id, go:'Abrir tarefa →'});
+      A.push({pri:late?0.4:0.6, ico:'☑', bg:late?'var(--div-bg)':'var(--acc-bg)', fg:late?'var(--div)':'var(--acc)', t:'Tarefa: '+t.titulo, s:(late?'Atrasada · ':'Hoje · ')+brFull(t.data)+(postoOf(t)?' · '+pName(postoOf(t)):''), task:t.id, go:'Abrir tarefa →'});
     }
   }
   for(const p of postos){
@@ -719,13 +723,14 @@ function divListCard(postos){
 /* ---------- painel geral ---------- */
 function tarefasCard(){
   const t0=today();
-  let arr=(S.tarefas||[]).filter(t=>!t.feita && (UI.fp==='all' || t.posto===UI.fp));
+  let arr=(S.tarefas||[]).filter(t=>!t.feita && (UI.fp==='all' || postoOf(t)===UI.fp));
   arr.sort((a,b)=>(a.data?0:1)-(b.data?0:1) || (a.data||'').localeCompare(b.data||'') || (b.estrela?1:0)-(a.estrela?1:0) || a.ordem-b.ordem);
   const late=arr.filter(t=>t.data&&t.data<t0).length, hoje=arr.filter(t=>t.data===t0).length;
+  const semPosto=(S.tarefas||[]).filter(t=>!t.feita&&!postoOf(t)).length;
   const show=arr.slice(0,10);
-  return `<div class="card"><h3>☑ Tarefas<small>${arr.length} aberta(s)${late?` · <b style="color:var(--div)">${late} atrasada(s)</b>`:''}${hoje?` · ${hoje} hoje`:''}</small></h3>
+  return `<div class="card"><h3>☑ Tarefas<small>${arr.length} aberta(s)${semPosto&&UI.fp!=='all'?` · <b style="color:var(--res)">${semPosto} sem posto (veja em Tarefas)</b>`:''}${late?` · <b style="color:var(--div)">${late} atrasada(s)</b>`:''}${hoje?` · ${hoje} hoje`:''}</small></h3>
     <div class="addrow" style="margin-bottom:8px"><span class="plus">＋</span><input id="pqNew" placeholder="Nova tarefa rápida (Enter)"><input type="date" id="pqD" style="flex:0 0 140px;font-weight:400;border:1px solid var(--line);border-radius:8px"></div>
-    ${show.length?show.map(t=>`<div class="task" style="padding:8px 10px"><button class="cb" data-pqdone="${t.id}" title="Concluir">✓</button><div class="body" data-pqopen="${t.id}"><div class="tt">${esc(t.titulo)}</div>${(t.data||t.posto||t.rep)?`<div class="meta" style="margin-top:4px">${dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻</span>`:''}${t.posto?`<span class="tag t-ger">⛽ ${esc(pName(t.posto))}</span>`:''}</div>`:''}</div>${t.estrela?'<span class="star on">★</span>':''}</div>`).join('')
+    ${show.length?show.map(t=>`<div class="task" style="padding:8px 10px"><button class="cb" data-pqdone="${t.id}" title="Concluir">✓</button><div class="body" data-pqopen="${t.id}"><div class="tt">${esc(t.titulo)}</div>${(t.data||postoOf(t)||t.rep)?`<div class="meta" style="margin-top:4px">${dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻</span>`:''}${postoOf(t)?`<span class="tag t-ger">⛽ ${esc(pName(postoOf(t)))}</span>`:''}</div>`:''}</div>${t.estrela?'<span class="star on">★</span>':''}</div>`).join('')
       :'<div class="none">Nenhuma tarefa aberta ✓</div>'}
     ${arr.length>show.length?`<button class="btn sm" id="pqAll">Ver todas (${arr.length}) →</button>`:''}
   </div>`;
@@ -739,7 +744,7 @@ function renderPainel(){
   const inp=$('#pqNew');
   inp.onkeydown=e=>{ if(e.key!=='Enter'||!inp.value.trim()) return;
     const minO=Math.min(0,...S.tarefas.map(t=>t.ordem));
-    S.tarefas.push({id:uid(), lista:S.listas[0].id, titulo:inp.value.trim(), notas:'', data:$('#pqD').value||'', posto:UI.fp!=='all'?UI.fp:'', estrela:false, feita:false, ordem:minO-1, rep:'', sub:[], criada:nowStr()});
+    S.tarefas.push({id:uid(), lista:(UI.fp!=='all'?listaDoPosto(UI.fp):S.listas[0].id), titulo:inp.value.trim(), notas:'', data:$('#pqD').value||'', posto:'', estrela:false, feita:false, ordem:minO-1, rep:'', sub:[], criada:nowStr()});
     save(); render(); setTimeout(()=>$('#pqNew')&&$('#pqNew').focus(),0); };
   app.querySelectorAll('[data-pqdone]').forEach(b=>b.onclick=()=>{ const t=S.tarefas.find(x=>x.id===b.dataset.pqdone); concluirTarefa(t,true); save(); render(); });
   app.querySelectorAll('[data-pqopen]').forEach(b=>b.onclick=()=>{ const t=S.tarefas.find(x=>x.id===b.dataset.pqopen); UI.tab='tarefas'; UI.tk.lista=t.lista; UI.tk.open=t.id; render(); });
@@ -953,15 +958,31 @@ function nextDate(d,r){
   if(r==='m'){ const x=parse(d), day=x.getDate(); const n=new Date(x.getFullYear(), x.getMonth()+1, 1); n.setDate(Math.min(day, new Date(n.getFullYear(), n.getMonth()+1, 0).getDate())); return ymd(n); }
   return null;
 }
+const normN = x => (x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function postoDaLista(l){
+  if(!l) return '';
+  if(l.postoId && S.postos.some(p=>p.id===l.postoId)) return l.postoId;
+  const n=normN(l.nome); const p=S.postos.find(x=>normN(x.nome)===n); return p?p.id:'';
+}
+function postoOf(t){
+  const pl = postoDaLista(S.listas.find(l=>l.id===t.lista));
+  if(pl) return pl;                       // a lista define o posto
+  return (t.posto && S.postos.some(p=>p.id===t.posto)) ? t.posto : '';  // legado: só se a lista não tem posto
+}
+function listaDoPosto(pid){
+  let l=S.listas.find(x=>postoDaLista(x)===pid);
+  if(l) return l.id;
+  const pn=(S.postos.find(p=>p.id===pid)||{}).nome||'Posto';
+  l={id:'l'+uid(), nome:pn, postoId:pid}; S.listas.push(l); return l.id;
+}
 function tkVisiveis(){
   const L=UI.tk.lista;
   let arr = L==='*star' ? S.tarefas.filter(t=>t.estrela) : L==='*hoje' ? S.tarefas.filter(t=>t.data && t.data<=today()) : S.tarefas.filter(t=>t.lista===L);
-  if(UI.tk.posto && UI.tk.posto!=='all') arr=arr.filter(t=>t.posto===UI.tk.posto);
   const ord=UI.tk.ord;
   const byData=(a,b)=>(a.data||'9999').localeCompare(b.data||'9999');
   if(ord==='data') arr.sort(byData);
   else if(ord==='estrela') arr.sort((a,b)=>(b.estrela?1:0)-(a.estrela?1:0)||byData(a,b));
-  else if(ord==='posto') arr.sort((a,b)=>(pName(a.posto||'zz')).localeCompare(pName(b.posto||'zz'))||byData(a,b));
+  else if(ord==='posto') arr.sort((a,b)=>(pName(postoOf(a)||'zz')).localeCompare(pName(postoOf(b)||'zz'))||byData(a,b));
   else arr.sort((a,b)=>a.ordem-b.ordem);
   return arr;
 }
@@ -975,7 +996,7 @@ function kanbanHTML(arr){
   const cols=[['afazer','A fazer'],['andamento','Em andamento'],['feito','Feito']];
   const colOf=t=>t.feita?'feito':(t.status==='andamento'?'andamento':'afazer');
   const card=t=>{ const col=colOf(t); const prev=col==='feito'?'andamento':'afazer', next=col==='afazer'?'andamento':'feito';
-    return `<div class="kcard"><div class="kt">${esc(t.titulo)}</div><div class="kmeta">${t.data?dateTag(t.data):''}${t.posto?` <span class="tag t-gray">${esc(pName(t.posto))}</span>`:''}</div>
+    return `<div class="kcard"><div class="kt">${esc(t.titulo)}</div><div class="kmeta">${t.data?dateTag(t.data):''}${postoOf(t)?` <span class="tag t-gray">${esc(pName(postoOf(t)))}</span>`:''}</div>
       <div class="kmv">${col!=='afazer'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${prev}">◀</button>`:''}${col!=='feito'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${next}">${next==='feito'?'✓ Concluir':'▶ Iniciar'}</button>`:''}</div></div>`; };
   return `<div class="kan">${cols.map(([k,l])=>{ const items=arr.filter(t=>colOf(t)===k); return `<div class="kcol"><div class="kh">${l}<em>${items.length}</em></div>${items.map(card).join('')||'<div class="kempty">Nenhuma</div>'}</div>`; }).join('')}</div>`;
 }
@@ -993,7 +1014,7 @@ function renderTarefas(){
     ${S.listas.map(l=>`<button class="li ${UI.tk.lista===l.id?'on':''}" data-l="${l.id}">☰ ${esc(l.nome)}<em>${cnt(l.id)||''}</em></button>`).join('')}
     <div class="sep2"></div><button class="li" id="novaL" style="color:var(--acc)">＋ Nova lista</button></div>
   <div><div class="tkhead"><h2>${esc(curNome)}</h2>
-    <select id="tkPosto" title="Filtrar por posto"><option value="all">Todos os postos</option>${S.postos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><div class="pills" style="margin-left:auto"><button class="${UI.tk.view==='lista'?'on':''}" id="vLista">☰ Lista</button><button class="${UI.tk.view==='kanban'?'on':''}" id="vKan">▦ Kanban</button></div>
+<div class="pills" style="margin-left:auto"><button class="${UI.tk.view==='lista'?'on':''}" id="vLista">☰ Lista</button><button class="${UI.tk.view==='kanban'?'on':''}" id="vKan">▦ Kanban</button></div>
     <select id="tkOrd"><option value="minha">Minha ordem</option><option value="data">Por data</option><option value="estrela">Com estrela primeiro</option><option value="posto">Por posto</option></select>
     ${virtual?'':`<button class="btn" id="renL">Renomear</button>${S.listas.length>1?'<button class="btn" id="delL">Excluir lista</button>':''}`}</div>
     <div class="addrow"><span class="plus">＋</span><input id="tkNew" placeholder="Adicionar uma tarefa e pressionar Enter"><input type="date" id="tkNewD" style="flex:0 0 150px;font-weight:400;border:1px solid var(--line);border-radius:8px"></div>
@@ -1002,8 +1023,6 @@ function renderTarefas(){
   </div></div>`;
   app.innerHTML=h;
   $('#tkOrd').value=UI.tk.ord;
-  $('#tkPosto').value=UI.tk.posto;
-  $('#tkPosto').onchange=e=>{UI.tk.posto=e.target.value; render();};
   $('#tkOrd').onchange=e=>{UI.tk.ord=e.target.value; render();};
   $('#vLista').onclick=()=>{UI.tk.view='lista'; render();};
   $('#vKan').onclick=()=>{UI.tk.view='kanban'; render();};
@@ -1034,7 +1053,7 @@ function taskRow(t){
     <button class="cb ${t.feita?'on':''}" data-done="${t.id}" title="${t.feita?'Desmarcar':'Concluir'}">✓</button>
     <div class="body" data-open="${t.id}">
       ${open?editPanel(t):`<div class="tt">${esc(t.titulo)}</div>${t.notas?`<div class="nt">${esc(t.notas)}</div>`:''}
-      <div class="meta">${t.feita&&t.feitaEm?`<span class="tag t-ok">✓ ${esc(t.feitaEm)}</span>`:dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻ ${REP[t.rep]}</span>`:''}${t.posto?`<span class="tag t-ger">⛽ ${esc(pName(t.posto))}</span>`:''}${st?`<span class="tag t-gray">☑ ${sd}/${st}</span>`:''}${listaNome?`<span class="tag t-gray">☰ ${esc(listaNome)}</span>`:''}</div>`}
+      <div class="meta">${t.feita&&t.feitaEm?`<span class="tag t-ok">✓ ${esc(t.feitaEm)}</span>`:dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻ ${REP[t.rep]}</span>`:''}${postoOf(t)?`<span class="tag t-ger">⛽ ${esc(pName(postoOf(t)))}</span>`:''}${st?`<span class="tag t-gray">☑ ${sd}/${st}</span>`:''}${listaNome?`<span class="tag t-gray">☰ ${esc(listaNome)}</span>`:''}</div>`}
     </div>
     <button class="star ${t.estrela?'on':''}" data-star="${t.id}" title="Marcar com estrela">${t.estrela?'★':'☆'}</button>
   </div>`;
@@ -1046,7 +1065,7 @@ function editPanel(t){
     <div class="two">
       <label>Data<input type="date" id="eD" value="${t.data||''}"></label>
       <label>Repetir<select id="eR">${Object.entries(REP).map(([k,v])=>`<option value="${k}" ${t.rep===k?'selected':''}>${v}</option>`).join('')}</select></label>
-      <label>Posto<select id="eP"><option value="">—</option>${S.postos.map(p=>`<option value="${p.id}" ${t.posto===p.id?'selected':''}>${esc(p.nome)}</option>`).join('')}</select></label>
+      
     </div>
     <label>Lista<select id="eL">${S.listas.map(l=>`<option value="${l.id}" ${t.lista===l.id?'selected':''}>${esc(l.nome)}</option>`).join('')}</select></label>
     <div><div style="font-size:11px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.4px">Subtarefas</div>
@@ -1072,7 +1091,7 @@ function bindTasks(){
   const t=UI.tk.open && T(UI.tk.open);
   if(t && $('#eT')){
     const f=(id,k)=>{ $(id).onchange=e=>{ t[k]=e.target.value; if(k==='titulo'&&!t.titulo.trim()) t.titulo='(sem título)'; save(); }; };
-    f('#eT','titulo'); f('#eN','notas'); f('#eD','data'); f('#eR','rep'); f('#eP','posto'); f('#eL','lista');
+    f('#eT','titulo'); f('#eN','notas'); f('#eD','data'); f('#eR','rep'); f('#eL','lista');
     $('#eT').onkeydown=e=>{ if(e.key==='Enter'){ e.target.blur(); UI.tk.open=null; render(); } };
     $('#eS').onkeydown=e=>{ if(e.key==='Enter' && e.target.value.trim()){ t.sub=t.sub||[]; t.sub.push({id:uid(),t:e.target.value.trim(),feita:false}); save(); render(); setTimeout(()=>$('#eS')&&$('#eS').focus(),0); } };
     app.querySelectorAll('[data-sd]').forEach(b=>b.onclick=()=>{ const s=t.sub.find(x=>x.id===b.dataset.sd); s.feita=!s.feita; save(); render(); });
@@ -1201,12 +1220,12 @@ function buildReport(o){
   if(o.sec.diario){ const rows=[]; for(const d of ateHoje) for(const p of ps){ const r=rec(p.id,d), a=txtV(r), b2=txtR(r), c=txtB(r,p.id,d); rows.push([br(d)+' '+DSEM[parse(d).getDay()], p.nome, {v:a,cls:clsS(a)}, {v:b2,cls:clsS(b2)}, {v:c,cls:clsS(c)}, [(r.v||{}).nota,(r.b||{}).nota].filter(Boolean).join(' · ')]); }
     R.secoes.push({aba:'Status diário', titulo:`${++n}. Status diário`, cor:'blue', cols:[{h:'Data',w:9},{h:'Posto',w:12},{h:'Vendas',w:19},{h:'Remessa',w:17},{h:'Bancária',w:17},{h:'Observações',w:26}], rows}); }
   if(o.sec.tarefas){ const rows=[];
-    for(const t of (S.tarefas||[])){ if(t.posto && !o.postos.includes(t.posto)) continue;
+    for(const t of (S.tarefas||[])){ if(postoOf(t) && !o.postos.includes(postoOf(t))) continue;
       const fe=t.feitaEm?t.feitaEm.slice(6,10)+'-'+t.feitaEm.slice(3,5)+'-'+t.feitaEm.slice(0,2):'';
       const inP = (t.feita && fe>=o.de && fe<=o.ate) || (!t.feita && t.data && t.data<=o.ate);
       if(!inP) continue;
       const late=!t.feita && t.data && t.data<today();
-      rows.push([t.titulo, t.posto?pName(t.posto):'—', t.data?brFull(t.data):'—', {v:t.feita?'Concluída':late?'Atrasada':'Aberta', cls:t.feita?'green':late?'red':'amber'}, t.feitaEm||'']); }
+      rows.push([t.titulo, postoOf(t)?pName(postoOf(t)):'—', t.data?brFull(t.data):'—', {v:t.feita?'Concluída':late?'Atrasada':'Aberta', cls:t.feita?'green':late?'red':'amber'}, t.feitaEm||'']); }
     R.secoes.push({aba:'Tarefas', titulo:`${++n}. Tarefas do período`, cor:'blue', cols:[{h:'Tarefa',w:44},{h:'Posto',w:13},{h:'Prazo',w:12},{h:'Situação',w:13},{h:'Concluída em',w:18}], rows, vazio:'Nenhuma tarefa no período.'}); }
   return R;
 }
