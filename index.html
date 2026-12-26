@@ -532,7 +532,7 @@ function migrate(){ if(!S.listas){ S.listas=[{id:'l1',nome:'Minhas tarefas'}]; }
 migrate();
 function save(){ S._ts=Date.now(); try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ toast('Erro ao salvar no navegador'); } if(typeof cloudPush==='function') cloudPush(); }
 
-const UI = {anoMod:'all', tk:{lista:'l1', ord:'minha', open:null, showDone:false, drag:null, view:'lista'}, tab:'painel', fp:'all', y:0, m:0, sel:new Set(), selMode:false, lastSel:null, open:null};
+const UI = {anoMod:'all', tk:{lista:'l1', ord:'minha', open:null, showDone:false, drag:null, view:'lista', posto:'all'}, tab:'painel', fp:'all', y:0, m:0, sel:new Set(), selMode:false, lastSel:null, open:null};
 (()=>{ const t=new Date(); UI.y=t.getFullYear(); UI.m=t.getMonth(); })();
 
 /* ================= DATAS ================= */
@@ -719,7 +719,7 @@ function divListCard(postos){
 /* ---------- painel geral ---------- */
 function tarefasCard(){
   const t0=today();
-  let arr=(S.tarefas||[]).filter(t=>!t.feita && (UI.fp==='all' || !t.posto || t.posto===UI.fp));
+  let arr=(S.tarefas||[]).filter(t=>!t.feita && (UI.fp==='all' || t.posto===UI.fp));
   arr.sort((a,b)=>(a.data?0:1)-(b.data?0:1) || (a.data||'').localeCompare(b.data||'') || (b.estrela?1:0)-(a.estrela?1:0) || a.ordem-b.ordem);
   const late=arr.filter(t=>t.data&&t.data<t0).length, hoje=arr.filter(t=>t.data===t0).length;
   const show=arr.slice(0,10);
@@ -956,7 +956,7 @@ function nextDate(d,r){
 function tkVisiveis(){
   const L=UI.tk.lista;
   let arr = L==='*star' ? S.tarefas.filter(t=>t.estrela) : L==='*hoje' ? S.tarefas.filter(t=>t.data && t.data<=today()) : S.tarefas.filter(t=>t.lista===L);
-  if(UI.fp && UI.fp!=='all') arr=arr.filter(t=>t.posto===UI.fp);
+  if(UI.tk.posto && UI.tk.posto!=='all') arr=arr.filter(t=>t.posto===UI.tk.posto);
   const ord=UI.tk.ord;
   const byData=(a,b)=>(a.data||'9999').localeCompare(b.data||'9999');
   if(ord==='data') arr.sort(byData);
@@ -993,7 +993,7 @@ function renderTarefas(){
     ${S.listas.map(l=>`<button class="li ${UI.tk.lista===l.id?'on':''}" data-l="${l.id}">☰ ${esc(l.nome)}<em>${cnt(l.id)||''}</em></button>`).join('')}
     <div class="sep2"></div><button class="li" id="novaL" style="color:var(--acc)">＋ Nova lista</button></div>
   <div><div class="tkhead"><h2>${esc(curNome)}</h2>
-    <div class="pills" style="margin-left:auto"><button class="${UI.tk.view==='lista'?'on':''}" id="vLista">☰ Lista</button><button class="${UI.tk.view==='kanban'?'on':''}" id="vKan">▦ Kanban</button></div>
+    <select id="tkPosto" title="Filtrar por posto"><option value="all">Todos os postos</option>${S.postos.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('')}</select><div class="pills" style="margin-left:auto"><button class="${UI.tk.view==='lista'?'on':''}" id="vLista">☰ Lista</button><button class="${UI.tk.view==='kanban'?'on':''}" id="vKan">▦ Kanban</button></div>
     <select id="tkOrd"><option value="minha">Minha ordem</option><option value="data">Por data</option><option value="estrela">Com estrela primeiro</option><option value="posto">Por posto</option></select>
     ${virtual?'':`<button class="btn" id="renL">Renomear</button>${S.listas.length>1?'<button class="btn" id="delL">Excluir lista</button>':''}`}</div>
     <div class="addrow"><span class="plus">＋</span><input id="tkNew" placeholder="Adicionar uma tarefa e pressionar Enter"><input type="date" id="tkNewD" style="flex:0 0 150px;font-weight:400;border:1px solid var(--line);border-radius:8px"></div>
@@ -1002,6 +1002,8 @@ function renderTarefas(){
   </div></div>`;
   app.innerHTML=h;
   $('#tkOrd').value=UI.tk.ord;
+  $('#tkPosto').value=UI.tk.posto;
+  $('#tkPosto').onchange=e=>{UI.tk.posto=e.target.value; render();};
   $('#tkOrd').onchange=e=>{UI.tk.ord=e.target.value; render();};
   $('#vLista').onclick=()=>{UI.tk.view='lista'; render();};
   $('#vKan').onclick=()=>{UI.tk.view='kanban'; render();};
