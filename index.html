@@ -469,6 +469,11 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden}
 .mpop .yr .btn{min-height:34px;min-width:38px}
 .monthnav{position:relative}
 @media(max-width:800px){.mwrap{position:static}.mpop{left:0;right:0;width:auto;max-width:none;top:calc(100% + 6px)}.mlbl{min-width:0}}
+.tdet{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+.tdh{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.tdh .row{display:flex;gap:6px}
+.tdm{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tdn{white-space:pre-wrap;font-size:14px;color:var(--ink);line-height:1.45}
 </style>
 </head>
 <body>
@@ -1022,9 +1027,13 @@ function kanbanHTML(arr){
   const cols=[['afazer','A fazer'],['andamento','Em andamento'],['feito','Feito']];
   const colOf=t=>t.feita?'feito':(t.status==='andamento'?'andamento':'afazer');
   const card=t=>{ const col=colOf(t); const prev=col==='feito'?'andamento':'afazer', next=col==='afazer'?'andamento':'feito';
-    return `<div class="kcard"><div class="kt">${esc(t.titulo)}</div><div class="kmeta">${t.data?dateTag(t.data):''}${postoOf(t)?` <span class="tag t-gray">${esc(pName(postoOf(t)))}</span>`:''}</div>
+    return `<div class="kcard"><div class="kt" data-kopen="${t.id}" style="cursor:pointer" title="Ver detalhes">${esc(t.titulo)}${t.notas?' <span class="tag t-gray" title="Tem notas">✎</span>':''}</div><div class="kmeta">${t.data?dateTag(t.data):''}${postoOf(t)?` <span class="tag t-gray">${esc(pName(postoOf(t)))}</span>`:''}</div>
       <div class="kmv">${col!=='afazer'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${prev}">◀</button>`:''}${col!=='feito'?`<button class="btn sm" data-kid="${t.id}" data-kmv="${next}">${next==='feito'?'✓ Concluir':'▶ Iniciar'}</button>`:''}</div></div>`; };
-  return `<div class="kan">${cols.map(([k,l])=>{ const items=arr.filter(t=>colOf(t)===k); return `<div class="kcol"><div class="kh">${l}<em>${items.length}</em></div>${items.map(card).join('')||'<div class="kempty">Nenhuma</div>'}</div>`; }).join('')}</div>`;
+  const kt = UI.tk.kopen ? S.tarefas.find(x=>x.id===UI.tk.kopen) : null;
+  const det = kt ? `<div class="tdet"><div class="tdh"><b>${esc(kt.titulo)}</b><div class="row"><button class="btn sm" data-kedit="${kt.id}">Editar na lista</button><button class="btn sm" data-kclose="1">Fechar</button></div></div>
+    <div class="tdm">${kt.data?dateTag(kt.data):'<span class="tag t-gray">Sem data</span>'}${postoOf(kt)?`<span class="tag t-ger">⛽ ${esc(pName(postoOf(kt)))}</span>`:''}<span class="tag t-gray">☰ ${esc((S.listas.find(l=>l.id===kt.lista)||{}).nome||'')}</span><span class="tag t-gray">${colOf(kt)==='feito'?'✓ Feito':colOf(kt)==='andamento'?'▶ Em andamento':'○ A fazer'}</span></div>
+    <div class="tdn">${kt.notas?esc(kt.notas):'<span class="muted">Sem notas.</span>'}</div></div>` : '';
+  return `${det}<div class="kan">${cols.map(([k,l])=>{ const items=arr.filter(t=>colOf(t)===k); return `<div class="kcol"><div class="kh">${l}<em>${items.length}</em></div>${items.map(card).join('')||'<div class="kempty">Nenhuma</div>'}</div>`; }).join('')}</div>`;
 }
 function renderTarefas(){
   const L=UI.tk.lista;
@@ -1052,6 +1061,10 @@ function renderTarefas(){
   $('#tkOrd').onchange=e=>{UI.tk.ord=e.target.value; render();};
   $('#vLista').onclick=()=>{UI.tk.view='lista'; render();};
   $('#vKan').onclick=()=>{UI.tk.view='kanban'; render();};
+  app.querySelectorAll('[data-kopen]').forEach(b=>b.onclick=()=>{ UI.tk.kopen = UI.tk.kopen===b.dataset.kopen ? null : b.dataset.kopen; render(); });
+  const kc=$('[data-kclose]'); if(kc) kc.onclick=()=>{ UI.tk.kopen=null; render(); };
+  app.querySelectorAll('[data-kedit]').forEach(b=>b.onclick=()=>{ const t=S.tarefas.find(x=>x.id===b.dataset.kedit); UI.tk.view='lista'; UI.tk.lista=t.lista; UI.tk.open=t.id; UI.tk.kopen=null; render(); });
+  app.querySelectorAll('[data-st]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); const t=S.tarefas.find(x=>x.id===b.dataset.st); if(!t) return; t.status = t.status==='andamento' ? '' : 'andamento'; save(); render(); });
   app.querySelectorAll('[data-kmv]').forEach(b=>b.onclick=()=>{ const t=S.tarefas.find(x=>x.id===b.dataset.kid); if(!t) return; const to=b.dataset.kmv;
     if(to==='feito'){ concluirTarefa(t,true); t.status=''; } else { if(t.feita) concluirTarefa(t,false); t.status = to==='andamento'?'andamento':''; }
     save(); render(); });
@@ -1079,7 +1092,7 @@ function taskRow(t){
     <button class="cb ${t.feita?'on':''}" data-done="${t.id}" title="${t.feita?'Desmarcar':'Concluir'}">✓</button>
     <div class="body" data-open="${t.id}">
       ${open?editPanel(t):`<div class="tt">${esc(t.titulo)}</div>${t.notas?`<div class="nt">${esc(t.notas)}</div>`:''}
-      <div class="meta">${t.feita&&t.feitaEm?`<span class="tag t-ok">✓ ${esc(t.feitaEm)}</span>`:dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻ ${REP[t.rep]}</span>`:''}${postoOf(t)?`<span class="tag t-ger">⛽ ${esc(pName(postoOf(t)))}</span>`:''}${st?`<span class="tag t-gray">☑ ${sd}/${st}</span>`:''}${listaNome?`<span class="tag t-gray">☰ ${esc(listaNome)}</span>`:''}</div>`}
+      <div class="meta">${t.feita&&t.feitaEm?`<span class="tag t-ok">✓ ${esc(t.feitaEm)}</span>`:''}${!t.feita?`<button class="tag ${t.status==='andamento'?'t-ger':'t-gray'}" data-st="${t.id}" style="border:0;cursor:pointer" title="Clique para alternar">${t.status==='andamento'?'▶ Em andamento':'○ A fazer'}</button>`:''}${dateTag(t.data)}${t.rep?`<span class="tag t-gray">↻ ${REP[t.rep]}</span>`:''}${postoOf(t)?`<span class="tag t-ger">⛽ ${esc(pName(postoOf(t)))}</span>`:''}${st?`<span class="tag t-gray">☑ ${sd}/${st}</span>`:''}${listaNome?`<span class="tag t-gray">☰ ${esc(listaNome)}</span>`:''}</div>`}
     </div>
     <button class="star ${t.estrela?'on':''}" data-star="${t.id}" title="Marcar com estrela">${t.estrela?'★':'☆'}</button>
   </div>`;
