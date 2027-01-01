@@ -1193,6 +1193,8 @@ function renderAno(){
     h+='</div></div>';
   }
   h+='</div>';
+  const tAbertas=(S.tarefas||[]).filter(t=>!t.feita && postoOf(t)===p.id).sort((a,b)=>(a.data?0:1)-(b.data?0:1)||(a.data||'').localeCompare(b.data||'')||a.ordem-b.ordem);
+  h+=`<div class="card" style="margin-top:16px"><h3>☑ Tarefas em aberto · ${esc(p.nome)}<small>${tAbertas.length} aberta(s)</small></h3>${tAbertas.length?tAbertas.map(t=>`<div class="task" style="padding:8px 10px"><div class="body"><div class="tt">${esc(t.titulo)}</div><div class="meta">${t.data?dateTag(t.data):''}<span class="tag ${t.status==='andamento'?'t-ger':'t-gray'}">${t.status==='andamento'?'▶ Em andamento':'○ A fazer'}</span></div></div></div>`).join(''):'<div class="none">Nenhuma tarefa em aberto neste posto ✓</div>'}</div>`;
   h+=`<div style="margin-top:16px">${divListCard([p])}</div>`;
   app.innerHTML=h;
   app.querySelectorAll('[data-am]').forEach(b=>b.onclick=()=>{UI.anoMod=b.dataset.am; UI.sel.clear(); UI.selMode=false; render();});
